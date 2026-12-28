@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Royal Wedding — Aurelia &amp; Hakim | ZAR STUDIO</title>
+  <meta name="description" content="Undangan pernikahan digital eksklusif Imperial Palace Conservatory oleh ZAR STUDIO." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body class="locked">
+
+  <!-- ===== PERSISTENT 3D VIDEO-MOTION BACKGROUND ===== -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-motion-img"></div>
+    <div class="bg-emerald-veil"></div>
+    <div class="bg-mist-band mist-top">
+      <img src="assets/layer-5-mist.png" class="layer-img" alt="" data-fallback="webp" />
+    </div>
+    <div class="bg-mist-band mist-bottom">
+      <img src="assets/layer-5-mist.png" class="layer-img" alt="" data-fallback="webp" />
+    </div>
+    <div class="bg-gold-shimmer"></div>
+    <div class="bg-petals-float">
+      <img src="assets/layer-8-petal.png" class="layer-img petal-a" alt="" data-fallback="webp" />
+      <img src="assets/layer-8-petal.png" class="layer-img petal-b" alt="" data-fallback="webp" />
+    </div>
+    <div class="bg-butterfly-flight">
+      <img src="assets/layer-6-butterfly.png" class="layer-img" alt="" data-fallback="webp" />
+    </div>
+  </div>
+
+  <!-- ===== AUDIO CONTROL ===== -->
+  <audio id="bgMusic" loop preload="auto"></audio>
+  <button id="audioToggle" class="audio-fab hidden" type="button" aria-label="Putar atau jeda musik">
+    <span class="audio-disc" aria-hidden="true"></span>
+    <span class="audio-icon" id="audioIcon">♫</span>
+  </button>
+
+  <!-- ===== OPENING GATE (PRO VIDEO-MOTION + SWIRLING MIST) ===== -->
+  <section id="coverGate" class="cover" aria-label="Sampul Undangan">
+    <div class="cover-bg"></div>
+    <div class="cover-veil"></div>
+
+    <!-- Dual Luxury Curtains -->
+    <div class="cover-curtain curtain-left" aria-hidden="true"></div>
+    <div class="cover-curtain curtain-right" aria-hidden="true"></div>
+
+    <!-- Corner & Chandelier Layers -->
+    <div class="cover-layers" aria-hidden="true">
+      <img src="assets/layer-4-lantern.png" class="layer-img c-lantern c-lantern-l" alt="" data-fallback="webp" />
+      <img src="assets/layer-4-lantern.png" class="layer-img c-lantern c-lantern-r" alt="" data-fallback="webp" />
+      <img src="assets/layer-2-palm-tr.png" class="layer-img c-palm-tr" alt="" data-fallback="webp" />
+      <img src="assets/layer-3-palm-bl.png" class="layer-img c-palm-bl" alt="" data-fallback="webp" />
+      <img src="assets/layer-5-mist.png" class="layer-img c-mist c-mist-1" alt="" data-fallback="webp" />
+      <img src="assets/layer-5-mist.png" class="layer-img c-mist c-mist-2" alt="" data-fallback="webp" />
+      <img src="assets/layer-6-butterfly.png" class="layer-img c-butterfly" alt="" data-fallback="webp" />
+    </div>
+
+    <div class="cover-inner">
+      <div class="crest-wrap">
+        <img src="assets/layer-1-arch.png" class="layer-img crest-img" alt="" data-fallback="webp" />
+      </div>
+      <p class="cover-kicker" id="coverHeadline">The Royal Wedding</p>
+      <h1 class="cover-names" id="coverNames">Aurelia &amp; Hakim</h1>
+      <p class="cover-date" id="coverDate">Sabtu, 17 Juli 2027</p>
+
+      <div class="guest-box">
+        <span class="guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+        <strong class="guest-name" id="guestName">Tamu Undangan</strong>
+      </div>
+
+      <button id="openInvitationBtn" class="btn-royal" type="button">
+        <span>Buka Undangan</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== MAIN CONTENT (NO BOTTOM NAV — EXCLUSIVE LUXURY) ===== -->
+  <main id="mainContent" class="main-shell">
+
+    <!-- 1. HERO -->
+    <section class="sec sec-hero">
+      <img src="assets/layer-4-lantern.png" class="layer-img hero-lantern-l" alt="" aria-hidden="true" data-fallback="webp" />
+      <img src="assets/layer-4-lantern.png" class="layer-img hero-lantern-r" alt="" aria-hidden="true" data-fallback="webp" />
+
+      <div class="glass-panel hero-card reveal-hyper">
+        <img src="assets/layer-7-frame-corner.png" class="layer-img fc fc-tl" alt="" aria-hidden="true" data-fallback="webp" />
+        <img src="assets/layer-7-frame-corner.png" class="layer-img fc fc-tr" alt="" aria-hidden="true" data-fallback="webp" />
+        <img src="assets/layer-7-frame-corner.png" class="layer-img fc fc-bl" alt="" aria-hidden="true" data-fallback="webp" />
+        <img src="assets/layer-7-frame-corner.png" class="layer-img fc fc-br" alt="" aria-hidden="true" data-fallback="webp" />
+
+        <div class="hero-crest">
+          <img src="assets/layer-1-arch.png" class="layer-img" alt="" data-fallback="webp" />
+        </div>
+        <p class="eyebrow" id="heroHeadline">The Royal Wedding</p>
+        <h2 class="hero-title" id="heroNames">Aurelia &amp; Hakim</h2>
+        <div class="gold-rule"></div>
+        <p class="hero-date" id="heroDate">Sabtu, 17 Juli 2027</p>
+        <p class="hero-lead" id="heroSubheadline"></p>
+      </div>
+    </section>
+
+    <!-- 2. AYAT SUCI -->
+    <section class="sec" id="verseSection">
+      <div class="glass-panel verse-card reveal-hyper reveal-d1">
+        <img src="assets/layer-2-palm-tr.png" class="layer-img card-palm-tr" alt="" aria-hidden="true" data-fallback="webp" />
+        <p class="eyebrow">Firman Tuhan</p>
+        <p class="arabic-text" id="verseArabic" lang="ar" dir="rtl"></p>
+        <p class="verse-trans" id="verseTranslation"></p>
+        <span class="verse-source" id="verseSource"></span>
+      </div>
+    </section>
+
+    <!-- 3. MEMPELAI -->
+    <section class="sec">
+      <div class="sec-head reveal-hyper">
+        <p class="eyebrow">Mempelai</p>
+        <h3 class="sec-title">Dua Jiwa dalam Satu Janji</h3>
+      </div>
+
+      <div class="couple-stack">
+        <article class="glass-panel person-card reveal-hyper reveal-d1">
+          <div class="photo-frame photo-only">
+            <img src="assets/layer-7-frame-corner.png" class="layer-img pf-c pf-tl" alt="" aria-hidden="true" data-fallback="webp" />
+            <img src="assets/layer-7-frame-corner.png" class="layer-img pf-c pf-br" alt="" aria-hidden="true" data-fallback="webp" />
+            <img id="bridePhoto" class="person-photo" src="" alt="Foto Mempelai Wanita" loading="lazy" />
+          </div>
+          <span class="role-chip">The Bride</span>
+          <h4 class="person-name" id="brideFullName"></h4>
+          <p class="person-parents" id="brideParents"></p>
+          <a id="brideIg" class="ig-link" href="#" target="_blank" rel="noopener">Instagram</a>
+        </article>
+
+        <div class="ampersand-orb reveal-hyper reveal-d2">&amp;</div>
+
+        <article class="glass-panel person-card reveal-hyper reveal-d3">
+          <div class="photo-frame photo-only">
+            <img src="assets/layer-7-frame-corner.png" class="layer-img pf-c pf-tl" alt="" aria-hidden="true" data-fallback="webp" />
+            <img src="assets/layer-7-frame-corner.png" class="layer-img pf-c pf-br" alt="" aria-hidden="true" data-fallback="webp" />
+            <img id="groomPhoto" class="person-photo" src="" alt="Foto Mempelai Pria" loading="lazy" />
+          </div>
+          <span class="role-chip">The Groom</span>
+          <h4 class="person-name" id="groomFullName"></h4>
+          <p class="person-parents" id="groomParents"></p>
+          <a id="groomIg" class="ig-link" href="#" target="_blank" rel="noopener">Instagram</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. UNIQUE COUNTDOWN (FLOATING DIAMOND + 2-PHOTO CROSSFADE) -->
+    <section class="sec">
+      <div class="countdown-stage reveal-hyper">
+        <div class="countdown-diamond" aria-hidden="true">
+          <img src="assets/layer-1-arch.png" class="layer-img" alt="" data-fallback="webp" />
+        </div>
+        <div class="countdown-bg-photos photo-only" aria-hidden="true">
+          <img id="cdPhotoA" class="cd-photo active" src="" alt="" loading="lazy" />
+          <img id="cdPhotoB" class="cd-photo" src="" alt="" loading="lazy" />
+          <div class="cd-photo-veil"></div>
+        </div>
+        <div class="countdown-inner">
+          <p class="eyebrow">Menghitung Hari</p>
+          <h3 class="sec-title">Menuju Hari Bahagia</h3>
+          <div class="timer-grid" id="countdownTimer">
+            <div class="timer-cell"><strong id="cdDays">00</strong><span>Hari</span></div>
+            <div class="timer-cell"><strong id="cdHours">00</strong><span>Jam</span></div>
+            <div class="timer-cell"><strong id="cdMins">00</strong><span>Menit</span></div>
+            <div class="timer-cell"><strong id="cdSecs">00</strong><span>Detik</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RANGKAIAN ACARA -->
+    <section class="sec">
+      <div class="sec-head reveal-hyper">
+        <p class="eyebrow">Rangkaian Acara</p>
+        <h3 class="sec-title">Waktu &amp; Tempat</h3>
+      </div>
+      <div id="eventsContainer" class="events-stack"></div>
+    </section>
+
+    <!-- 6. LIVE STREAMING (INCLUDED IN EXCLUSIVE) -->
+    <section class="sec" id="liveStreamSection">
+      <div class="glass-panel live-card reveal-hyper">
+        <img src="assets/layer-3-palm-bl.png" class="layer-img card-palm-bl" alt="" aria-hidden="true" data-fallback="webp" />
+        <span class="live-badge">Live Streaming</span>
+        <h3 class="sec-title" id="livePlatform">YouTube Live</h3>
+        <p class="live-time" id="liveSchedule"></p>
+        <p class="muted-copy" id="liveNote"></p>
+        <a id="liveLink" class="btn-outline-gold" href="#" target="_blank" rel="noopener">Tonton Siaran Langsung</a>
+      </div>
+    </section>
+
+    <!-- 7. DRESSCODE (OPTIONAL — TOGGLE VIA config.js) -->
+    <section class="sec" id="dresscodeSection">
+      <div class="glass-panel dresscode-card reveal-hyper">
+        <p class="eyebrow">Dresscode</p>
+        <h3 class="sec-title" id="dresscodeTitle">Royal Attire</h3>
+        <p class="muted-copy" id="dresscodeDesc"></p>
+        <div id="dresscodeSwatches" class="swatch-row"></div>
+        <p class="dresscode-note" id="dresscodeNote"></p>
+      </div>
+    </section>
+
+    <!-- 8. KISAH CINTA -->
+    <section class="sec">
+      <div class="sec-head reveal-hyper">
+        <p class="eyebrow">Kisah Kami</p>
+        <h3 class="sec-title">Perjalanan Menuju Akad</h3>
+      </div>
+      <div id="storyContainer" class="story-timeline"></div>
+    </section>
+
+    <!-- 9. GALERI: VIDEO LANDSCAPE ATAS + KOLASE ASIMETRIS + ALBUM MINIMALIS -->
+    <section class="sec photo-only" id="gallerySection">
+      <div class="sec-head reveal-hyper">
+        <p class="eyebrow">Galeri</p>
+        <h3 class="sec-title">Potret &amp; Film</h3>
+      </div>
+
+      <!-- Landscape Video Border at VERY TOP of Gallery -->
+      <div class="video-border-wrap reveal-hyper reveal-d1">
+        <img src="assets/layer-7-frame-corner.png" class="layer-img vf-c vf-tl" alt="" aria-hidden="true" data-fallback="webp" />
+        <img src="assets/layer-7-frame-corner.png" class="layer-img vf-c vf-tr" alt="" aria-hidden="true" data-fallback="webp" />
+        <img src="assets/layer-7-frame-corner.png" class="layer-img vf-c vf-bl" alt="" aria-hidden="true" data-fallback="webp" />
+        <img src="assets/layer-7-frame-corner.png" class="layer-img vf-c vf-br" alt="" aria-hidden="true" data-fallback="webp" />
+        <div id="videoStage" class="video-stage"></div>
+        <p class="video-caption" id="videoCaption"></p>
+      </div>
+
+      <!-- Asymmetric Bento Collage -->
+      <div id="galleryCollage" class="bento-collage"></div>
+
+      <!-- Minimalist Photo Album (distinct from collage) -->
+      <div class="album-wrap reveal-hyper">
+        <p class="eyebrow">Album Minimalis</p>
+        <div class="album-stage">
+          <div class="album-frame">
+            <img id="albumImg" class="album-img" src="" alt="Foto Album" loading="lazy" />
+            <div class="album-meta">
+              <strong id="albumTitle"></strong>
+              <span id="albumSubtitle"></span>
+            </div>
+          </div>
+          <div class="album-controls">
+            <button id="albumPrev" class="album-btn" type="button" aria-label="Foto sebelumnya">&#8592;</button>
+            <span id="albumCounter" class="album-counter">01 / 04</span>
+            <button id="albumNext" class="album-btn" type="button" aria-label="Foto berikutnya">&#8594;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. TANDA KASIH -->
+    <section class="sec">
+      <div class="sec-head reveal-hyper">
+        <p class="eyebrow">Tanda Kasih</p>
+        <h3 class="sec-title">Hadiah &amp; Doa Restu</h3>
+      </div>
+      <div id="giftsContainer" class="gifts-stack"></div>
+      <div class="glass-panel gift-addr reveal-hyper" id="physicalGiftCard">
+        <p class="eyebrow">Kirim Kado</p>
+        <strong id="giftRecipient"></strong>
+        <p id="giftAddress"></p>
+        <button id="copyAddressBtn" class="btn-outline-gold btn-sm" type="button">Salin Alamat</button>
+      </div>
+    </section>
+
+    <!-- 11. RSVP & UCAPAN LIVE -->
+    <section class="sec">
+      <div class="glass-panel rsvp-card reveal-hyper">
+        <img src="assets/layer-2-palm-tr.png" class="layer-img card-palm-tr" alt="" aria-hidden="true" data-fallback="webp" />
+        <div class="sec-head">
+          <p class="eyebrow">Konfirmasi Kehadiran</p>
+          <h3 class="sec-title">RSVP &amp; Doa Restu</h3>
+        </div>
+
+        <form id="rsvpForm" class="rsvp-form">
+          <label class="field">
+            <span>Nama Lengkap</span>
+            <input id="rsvpName" type="text" placeholder="Masukkan nama Anda" required maxlength="80" />
+          </label>
+          <label class="field">
+            <span>Kehadiran</span>
+            <select id="rsvpStatus" required>
+              <option value="Hadir">Hadir</option>
+              <option value="Tidak Hadir">Tidak Hadir</option>
+              <option value="Masih Ragu">Masih Ragu</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Ucapan &amp; Doa</span>
+            <textarea id="rsvpMessage" rows="3" placeholder="Tuliskan doa terbaik untuk kedua mempelai..." required maxlength="400"></textarea>
+          </label>
+          <button id="rsvpSubmit" class="btn-royal" type="submit">Kirim Konfirmasi</button>
+          <p id="rsvpFeedback" class="form-feedback" aria-live="polite"></p>
+        </form>
+
+        <div class="wishes-head">
+          <span class="eyebrow">Ucapan Tamu</span>
+          <span id="wishesCount" class="wishes-count">0 Ucapan</span>
+        </div>
+        <div id="wishesList" class="wishes-list"></div>
+      </div>
+    </section>
+
+    <!-- 12. PENUTUP & FOOTER -->
+    <footer class="sec sec-footer">
+      <div class="footer-crest reveal-hyper">
+        <img src="assets/layer-1-arch.png" class="layer-img" alt="" data-fallback="webp" />
+      </div>
+      <p class="footer-thanks reveal-hyper">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.</p>
+      <p class="footer-names reveal-hyper" id="footerNames">Aurelia &amp; Hakim</p>
+      <div class="gold-rule"></div>
+      <p class="footer-credit">Created with elegance by <strong>ZAR STUDIO</strong></p>
+    </footer>
+
+  </main>
+
+  <!-- ===== LIGHTBOX (BLURRED FULL-SCREEN WITH PREV/NEXT) ===== -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Pratinjau Foto">
+    <button id="lbClose" class="lb-close" type="button" aria-label="Tutup">&times;</button>
+    <button id="lbPrev" class="lb-nav lb-prev" type="button" aria-label="Foto sebelumnya">&#8592;</button>
+    <figure class="lb-figure">
+      <img id="lbImg" src="" alt="" />
+      <figcaption id="lbCaption"></figcaption>
+    </figure>
+    <button id="lbNext" class="lb-nav lb-next" type="button" aria-label="Foto berikutnya">&#8594;</button>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="config.js?v=1"></script>
+  <script src="script.js?v=1"></script>
+</body>
+</html>
