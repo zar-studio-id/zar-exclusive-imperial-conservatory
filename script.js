@@ -1,541 +1,473 @@
-(function () {
+(() => {
   "use strict";
+  const cfg = window.INVITATION_CONFIG;
+  if (!cfg) return;
+  const $ = (id) => document.getElementById(id);
 
-  const cfg = window.INVITATION_CONFIG || {};
-  const audioEl = document.getElementById("bgMusic");
-  const audioToggle = document.getElementById("audioToggle");
-  const audioIcon = document.getElementById("audioIcon");
-  const coverGate = document.getElementById("coverGate");
-  const openBtn = document.getElementById("openInvitationBtn");
-
-  let isPlaying = false;
-  let audioSrcResolved = "";
-  let cachedBlobUrl = "";
-  let currentGalleryIndex = 0;
-  let currentAlbumIndex = 0;
-
-  function esc(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+  function esc(v) {
+    return String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   function showToast(msg) {
-    const el = document.getElementById("toast");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add("show");
+    const t = $("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    showToast._t = setTimeout(() => t.classList.remove("show"), 2200);
   }
 
-  function copyText(text, label) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(label + " disalin")).catch(() => fallbackCopy(text, label));
-    } else {
-      fallbackCopy(text, label);
-    }
+  function copyText(val, label) {
+    navigator.clipboard?.writeText(val).then(
+      () => showToast(`${label} disalin`),
+      () => showToast(val)
+    );
   }
 
-  function fallbackCopy(text, label) {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); showToast(label + " disalin"); } catch (_) {}
-    document.body.removeChild(ta);
-  }
-
-  // ===== .png -> .webp FALLBACK ON LAYER IMAGES =====
+  // Fallback .png -> .webp
   document.querySelectorAll("img.layer-img").forEach((img) => {
     img.addEventListener("error", function onErr() {
       if (this.dataset.triedFallback) return;
       this.dataset.triedFallback = "1";
       const src = this.getAttribute("src") || "";
-      if (/\.png(\?.*)?$/i.test(src)) {
-        this.src = src.replace(/\.png(\?.*)?$/i, ".webp$1");
-      }
+      if (/\.png(\?.*)?$/i.test(src)) this.src = src.replace(/\.png(\?.*)?$/i, ".webp$1");
     });
   });
 
-  // ===== GUEST NAME FROM URL =====
-  function applyGuestName() {
-    const params = new URLSearchParams(window.location.search);
-    const to = params.get("to") || params.get("kepada") || "";
-    const guestEl = document.getElementById("guestName");
-    if (guestEl && to.trim()) guestEl.textContent = to.trim();
-  }
+  if (cfg.noPhotoMode) document.body.classList.add("no-photo");
 
-  // ===== NO PHOTO MODE =====
-  if (cfg.noPhotoMode) {
-    document.body.classList.add("no-photo");
-  }
+  // Tamu dari URL
+  const toParam = new URLSearchParams(window.location.search).get("to") || new URLSearchParams(window.location.search).get("kepada");
+  $("guestName").textContent = toParam ? toParam.trim() : "Nama Tamu";
 
-  // ===== POPULATE CONTENT =====
-  function populateContent() {
-    const c = cfg.couple || {};
-    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || ""; };
+  // Identitas
+  document.title = `${cfg.couple.nickname} — ${cfg.themeName} | ${cfg.brand}`;
+  $("coverMonogram").textContent = cfg.couple.monogram;
+  $("heroMonogram").textContent = cfg.couple.monogram;
+  $("coverHeadline").textContent = cfg.couple.headline;
+  $("coverTitle").textContent = cfg.couple.nickname;
+  $("heroNames").textContent = cfg.couple.nickname;
+  $("closingTitle").textContent = cfg.couple.nickname;
+  $("heroDate").textContent = cfg.couple.displayDate;
 
-    setText("coverHeadline", c.headline);
-    setText("coverNames", c.nickname);
-    setText("coverDate", c.displayDate);
-    setText("heroHeadline", c.headline);
-    setText("heroNames", c.nickname);
-    setText("heroDate", c.displayDate);
-    setText("heroSubheadline", c.subheadline);
-    setText("footerNames", c.nickname);
-
-    // Verse (Arabic hidden cleanly if empty)
-    const v = cfg.verse || {};
-    const vSec = document.getElementById("verseSection");
-    const vAr = document.getElementById("verseArabic");
-    if (!v.arabic && !v.translation) {
-      if (vSec) vSec.classList.add("hidden");
-    } else {
-      if (vAr) {
-        if (v.arabic) vAr.textContent = v.arabic;
-        else vAr.classList.add("hidden");
-      }
-      setText("verseTranslation", v.translation ? `“${v.translation}”` : "");
-      setText("verseSource", v.source);
-    }
-
-    // Bride & Groom
-    const b = c.bride || {};
-    const g = c.groom || {};
-    setText("brideFullName", b.fullName);
-    setText("brideParents", b.parents);
-    const bIg = document.getElementById("brideIg");
-    if (bIg && b.instagram) {
-      bIg.textContent = b.instagram;
-      bIg.href = "https://instagram.com/" + b.instagram.replace(/^@/, "");
-    }
-    const bImg = document.getElementById("bridePhoto");
-    if (bImg && b.photo) bImg.src = b.photo;
-
-    setText("groomFullName", g.fullName);
-    setText("groomParents", g.parents);
-    const gIg = document.getElementById("groomIg");
-    if (gIg && g.instagram) {
-      gIg.textContent = g.instagram;
-      gIg.href = "https://instagram.com/" + g.instagram.replace(/^@/, "");
-    }
-    const gImg = document.getElementById("groomPhoto");
-    if (gImg && g.photo) gImg.src = g.photo;
-
-    // Events
-    const evWrap = document.getElementById("eventsContainer");
-    if (evWrap && Array.isArray(cfg.events)) {
-      evWrap.innerHTML = cfg.events.map((ev, idx) => `
-        <article class="glass-panel event-card reveal-hyper ${idx ? "reveal-d1" : ""}">
-          <h4 class="event-label">${esc(ev.label)}</h4>
-          <p class="event-meta">${esc(ev.date)}</p>
-          <p class="event-meta">${esc(ev.time)}</p>
-          <p class="event-venue">${esc(ev.venue)}</p>
-          <p class="event-addr">${esc(ev.address)}</p>
-          ${ev.mapUrl ? `<a class="btn-outline-gold btn-sm" href="${esc(ev.mapUrl)}" target="_blank" rel="noopener">Petunjuk Lokasi</a>` : ""}
-        </article>
-      `).join("");
-    }
-
-    // Live Streaming
-    const ls = cfg.liveStream || {};
-    const lsSec = document.getElementById("liveStreamSection");
-    if (!ls.enabled && lsSec) {
-      lsSec.classList.add("hidden");
-    } else {
-      setText("livePlatform", ls.platform);
-      setText("liveSchedule", ls.schedule);
-      setText("liveNote", ls.note);
-      const lsLink = document.getElementById("liveLink");
-      if (lsLink && ls.url) lsLink.href = ls.url;
-    }
-
-    // Dresscode (optional)
-    const dc = cfg.dresscode || {};
-    const dcSec = document.getElementById("dresscodeSection");
-    if (!dc.enabled && dcSec) {
-      dcSec.classList.add("hidden");
-    } else {
-      setText("dresscodeTitle", dc.title);
-      setText("dresscodeDesc", dc.description);
-      setText("dresscodeNote", dc.note);
-      const swWrap = document.getElementById("dresscodeSwatches");
-      if (swWrap && Array.isArray(dc.swatches)) {
-        swWrap.innerHTML = dc.swatches.map((s) => `
-          <div class="swatch-item">
-            <span class="swatch-dot" style="background:${esc(s.hex)}"></span>
-            <span class="swatch-name">${esc(s.name)}</span>
-          </div>
-        `).join("");
-      }
-    }
-
-    // Story
-    const stWrap = document.getElementById("storyContainer");
-    if (stWrap && Array.isArray(cfg.story)) {
-      stWrap.innerHTML = cfg.story.map((s, idx) => `
-        <article class="story-card reveal-hyper reveal-d${Math.min(idx % 3 + 1, 3)}">
-          <div class="story-year">${esc(s.year)}</div>
-          <h4 class="story-title">${esc(s.title)}</h4>
-          <p class="story-text">${esc(s.text)}</p>
-        </article>
-      `).join("");
-    }
-
-    // Video Landscape Border (very top of Gallery)
-    const videoStage = document.getElementById("videoStage");
-    setText("videoCaption", cfg.videoCaption || "");
-    if (videoStage) {
-      const vUrl = (cfg.videoLandscapeUrl || "").trim();
-      if (vUrl && /youtube|youtu\.be/i.test(vUrl)) {
-        videoStage.innerHTML = `<iframe src="${esc(vUrl)}" allowfullscreen loading="lazy" title="Video Pre-Wedding"></iframe>`;
-      } else if (vUrl && /\.mp4/i.test(vUrl)) {
-        videoStage.innerHTML = `<video src="${esc(vUrl)}" poster="${esc(cfg.videoPoster || "")}" controls playsinline></video>`;
-      } else if (cfg.videoPoster) {
-        videoStage.innerHTML = `
-          <img src="${esc(cfg.videoPoster)}" alt="Pre-Wedding Film Poster" loading="lazy" />
-          <div class="video-poster-overlay">
-            <span class="video-poster-pill">Slot Video Landscape 16:9</span>
-          </div>
-        `;
-      }
-    }
-
-    // Asymmetric Bento Collage
-    const colWrap = document.getElementById("galleryCollage");
-    if (colWrap && Array.isArray(cfg.gallery)) {
-      colWrap.innerHTML = cfg.gallery.map((item, idx) => {
-        const isWide = idx === 0 || idx === 5;
-        return `
-          <button type="button" class="bento-item ${isWide ? "wide" : ""} reveal-hyper" data-gidx="${idx}" aria-label="${esc(item.caption || "Foto Galeri")}">
-            <img src="${esc(item.src)}" alt="${esc(item.caption || "")}" loading="lazy" />
-          </button>
-        `;
-      }).join("");
-      colWrap.querySelectorAll("[data-gidx]").forEach((btn) => {
-        btn.addEventListener("click", () => openLightbox(Number(btn.dataset.gidx)));
-      });
-    }
-
-    // Minimalist Album
-    renderAlbum(0);
-
-    // Gifts
-    const gfWrap = document.getElementById("giftsContainer");
-    if (gfWrap && Array.isArray(cfg.gifts)) {
-      gfWrap.innerHTML = cfg.gifts.map((g, idx) => `
-        <article class="glass-panel gift-card reveal-hyper ${idx ? "reveal-d1" : ""}">
-          <p class="gift-bank">${esc(g.bank)}</p>
-          <p class="gift-num">${esc(g.number)}</p>
-          <p class="gift-holder">a.n. ${esc(g.holder)}</p>
-          <button type="button" class="btn-outline-gold btn-sm" data-copy="${esc(g.number.replace(/\s+/g, ""))}">Salin Rekening</button>
-        </article>
-      `).join("");
-      gfWrap.querySelectorAll("[data-copy]").forEach((btn) => {
-        btn.addEventListener("click", () => copyText(btn.dataset.copy, "Nomor rekening"));
-      });
-    }
-
-    const pg = cfg.physicalGift || {};
-    const pgCard = document.getElementById("physicalGiftCard");
-    if (!pg.address && pgCard) {
-      pgCard.classList.add("hidden");
-    } else {
-      setText("giftRecipient", pg.recipient);
-      setText("giftAddress", pg.address);
-      const copyAddrBtn = document.getElementById("copyAddressBtn");
-      if (copyAddrBtn) copyAddrBtn.addEventListener("click", () => copyText(pg.address, "Alamat kirim kado"));
-    }
-  }
-
-  // ===== COUNTDOWN + 2-PHOTO CROSSFADE =====
-  function initCountdown() {
-    const photos = cfg.countdownPhotos || [];
-    const pA = document.getElementById("cdPhotoA");
-    const pB = document.getElementById("cdPhotoB");
-    if (pA && photos[0]) pA.src = photos[0];
-    if (pB && photos[1]) pB.src = photos[1];
-    if (pA && pB && photos.length >= 2) {
-      let toggle = true;
+  // 2 foto bergantian otomatis di dalam sampul
+  const coverPhotos = Array.isArray(cfg.couple.coverPhotos) ? cfg.couple.coverPhotos : [];
+  const cSlideA = $("coverSlideA");
+  const cSlideB = $("coverSlideB");
+  if (cSlideA && cSlideB && coverPhotos.length) {
+    let cIdx = 0;
+    let cShowA = true;
+    cSlideA.src = coverPhotos[0];
+    cSlideA.classList.add("active");
+    if (coverPhotos.length > 1) {
+      cSlideB.src = coverPhotos[1];
       setInterval(() => {
-        toggle = !toggle;
-        pA.classList.toggle("active", toggle);
-        pB.classList.toggle("active", !toggle);
-      }, 5200);
+        if ($("cover").classList.contains("opened")) return;
+        cIdx = (cIdx + 1) % coverPhotos.length;
+        const incoming = cShowA ? cSlideB : cSlideA;
+        const outgoing = cShowA ? cSlideA : cSlideB;
+        incoming.src = coverPhotos[cIdx];
+        incoming.classList.add("active");
+        outgoing.classList.remove("active");
+        cShowA = !cShowA;
+      }, 3800);
     }
+  }
 
-    const target = new Date((cfg.couple && cfg.couple.eventDateIso) || "2027-07-17T08:00:00+07:00").getTime();
-    const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
-    function tick() {
-      const diff = Math.max(0, target - Date.now());
-      document.getElementById("cdDays").textContent = pad(Math.floor(diff / 86400000));
-      document.getElementById("cdHours").textContent = pad(Math.floor((diff % 86400000) / 3600000));
-      document.getElementById("cdMins").textContent = pad(Math.floor((diff % 3600000) / 60000));
-      document.getElementById("cdSecs").textContent = pad(Math.floor((diff % 60000) / 1000));
+  $("closingPhoto").src = cfg.couple.closingPhoto || "";
+  $("saveDateSection").style.backgroundImage = `url('${cfg.couple.saveDatePhoto || "assets/bg.webp"}')`;
+
+  // Ayat suci resmi
+  const v = cfg.verse || {};
+  const vAr = $("verseArabic");
+  if (vAr) {
+    if (v.arabic) vAr.textContent = v.arabic;
+    else vAr.classList.add("hidden");
+  }
+  $("quoteText").textContent = v.translation ? `“${v.translation}”` : "";
+  $("quoteSource").textContent = v.source || "";
+
+  // Mempelai
+  $("bridePhoto").src = cfg.couple.bride.photo;
+  $("brideNick").textContent = cfg.couple.bride.nick;
+  $("brideName").textContent = cfg.couple.bride.fullName;
+  $("brideParent").textContent = cfg.couple.bride.parents;
+  $("brideIg").textContent = cfg.couple.bride.instagram;
+  $("brideIg").href = "https://instagram.com/" + cfg.couple.bride.instagram.replace(/^@/, "");
+
+  $("groomPhoto").src = cfg.couple.groom.photo;
+  $("groomNick").textContent = cfg.couple.groom.nick;
+  $("groomName").textContent = cfg.couple.groom.fullName;
+  $("groomParent").textContent = cfg.couple.groom.parents;
+  $("groomIg").textContent = cfg.couple.groom.instagram;
+  $("groomIg").href = "https://instagram.com/" + cfg.couple.groom.instagram.replace(/^@/, "");
+
+  // Acara
+  $("eventsStack").innerHTML = (cfg.events || []).map((ev, i) => `
+    <div class="ev-card filigree-card anim reveal-arch" style="transition-delay:${i * 120}ms">
+      <img src="assets/layer-7-frame-corner.png" class="layer-img fc fc-tl" alt="" aria-hidden="true" />
+      <img src="assets/layer-7-frame-corner.png" class="layer-img fc fc-tr" alt="" aria-hidden="true" />
+      <img src="assets/layer-7-frame-corner.png" class="layer-img fc fc-bl" alt="" aria-hidden="true" />
+      <img src="assets/layer-7-frame-corner.png" class="layer-img fc fc-br" alt="" aria-hidden="true" />
+      <span class="border-shimmer" aria-hidden="true"></span>
+      <h3>${esc(ev.title)}</h3>
+      <p class="ev-day">${esc(ev.day)}</p>
+      <p class="ev-num">${esc(ev.dateNum)}</p>
+      <p class="ev-my">${esc(ev.monthYear)}</p>
+      <p class="ev-time">${esc(ev.time)}</p>
+      <p class="ev-venue"><strong>${esc(ev.venue)}</strong></p>
+      <p class="ev-addr">${esc(ev.address)}</p>
+      <a class="btn-main btn-shimmer" href="${esc(ev.mapUrl)}" target="_blank" rel="noopener noreferrer">Lihat Lokasi</a>
+    </div>
+  `).join("");
+
+  // Live Streaming
+  const ls = cfg.liveStream || {};
+  if (!ls.enabled) {
+    $("liveStreamSection").classList.add("hidden");
+  } else {
+    $("lsDate").textContent = ls.date;
+    $("lsTime").textContent = ls.time;
+    $("lsPlat").textContent = ls.platform;
+    $("lsBtn").textContent = ls.label;
+    $("lsBtn").href = ls.url;
+  }
+
+  // Dresscode (opsional)
+  const dc = cfg.dresscode || {};
+  if (!dc.enabled) {
+    $("dresscodeSection").classList.add("hidden");
+  } else {
+    $("dcTitle").textContent = dc.title;
+    $("dcDesc").textContent = dc.description;
+    $("dcNote").textContent = dc.note;
+    $("dcSwatches").innerHTML = (dc.swatches || []).map((s) => `
+      <div class="swatch-item">
+        <span class="swatch-dot" style="background:${esc(s.hex)}"></span>
+        <span class="swatch-name">${esc(s.name)}</span>
+      </div>
+    `).join("");
+  }
+
+  // Love Story
+  $("storyWrap").innerHTML = (cfg.story || []).map((s, i) => `
+    <div class="s-item cons-mini-anim anim ${i % 2 === 0 ? "reveal-right" : "reveal-rise"}" style="transition-delay:${i * 90}ms">
+      <span>${esc(s.year)}</span>
+      <h4>${esc(s.stage)}</h4>
+      <p>${esc(s.text)}</p>
+    </div>
+  `).join("");
+
+  // Video Landscape 16:9 di paling atas Galeri
+  $("videoCaption").textContent = cfg.videoCaption || "";
+  const vUrl = (cfg.videoLandscapeUrl || "").trim();
+  if (vUrl && /youtube|youtu\.be/i.test(vUrl)) {
+    $("videoStage").innerHTML = `<iframe src="${esc(vUrl)}" allowfullscreen loading="lazy" title="Video Pre-Wedding"></iframe>`;
+  } else if (vUrl && /\.mp4/i.test(vUrl)) {
+    $("videoStage").innerHTML = `<video src="${esc(vUrl)}" poster="${esc(cfg.videoPoster || "")}" controls playsinline></video>`;
+  } else {
+    $("videoStage").innerHTML = `
+      <img src="${esc(cfg.videoPoster || "")}" alt="Pre-Wedding Film" loading="lazy" />
+      <div class="video-overlay"><span class="video-pill">Slot Video Landscape 16:9</span></div>
+    `;
+  }
+
+  // Galeri Kolase
+  $("galleryGrid").innerHTML = (cfg.gallery || []).map((g, idx) => `
+    <div class="g-frame cons-photo-anim ${esc(g.frame || "rect")} anim ${idx % 2 === 0 ? "reveal-left" : "reveal-right"}" data-idx="${idx}" style="transition-delay:${(idx % 2) * 80}ms">
+      <img src="${esc(g.src)}" alt="${esc(g.caption || `Galeri ${idx + 1}`)}" loading="lazy" />
+    </div>
+  `).join("");
+
+  const lb = $("lb");
+  function openLB(idx) {
+    const item = cfg.gallery[Number(idx)];
+    if (!item) return;
+    $("lbImg").src = item.src;
+    $("lbCap").textContent = item.caption || "";
+    lb.classList.add("open");
+    lb.setAttribute("aria-hidden", "false");
+  }
+  $("galleryGrid").addEventListener("click", (e) => {
+    const card = e.target.closest(".g-frame");
+    if (card) openLB(card.dataset.idx);
+  });
+  $("lbX").addEventListener("click", () => { lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); });
+  lb.addEventListener("click", (e) => { if (e.target === lb) { lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); } });
+
+  // Sampul Photo Album Koleksi (auto berganti) + Lightbox blur kiri/kanan
+  const albumList = Array.isArray(cfg.album) ? cfg.album : [];
+  if (albumList.length) {
+    $("albumCoverCount").textContent = `${albumList.length} FOTO`;
+    const imgA = $("albumCoverImgA");
+    const imgB = $("albumCoverImgB");
+    let coverIdx = 0;
+    let showA = true;
+    imgA.src = albumList[0].src;
+    imgA.classList.add("active");
+    setInterval(() => {
+      if (!$("gallerySection").classList.contains("is-visible")) return;
+      coverIdx = (coverIdx + 1) % albumList.length;
+      const incoming = showA ? imgB : imgA;
+      const outgoing = showA ? imgA : imgB;
+      incoming.src = albumList[coverIdx].src;
+      incoming.classList.add("active");
+      outgoing.classList.remove("active");
+      showA = !showA;
+    }, 3200);
+
+    const albumLb = $("albumLb");
+    let albIdx = 0;
+    function showAlbumPhoto(i) {
+      albIdx = (i + albumList.length) % albumList.length;
+      $("albImg").src = albumList[albIdx].src;
+      $("albCap").textContent = albumList[albIdx].caption || "";
+      $("albCounter").textContent = `${albIdx + 1} / ${albumList.length}`;
     }
-    tick();
-    setInterval(tick, 1000);
+    function openAlbum() { showAlbumPhoto(coverIdx); albumLb.classList.add("open"); albumLb.setAttribute("aria-hidden", "false"); }
+    function closeAlbum() { albumLb.classList.remove("open"); albumLb.setAttribute("aria-hidden", "true"); }
+    $("albumCoverBtn").addEventListener("click", openAlbum);
+    $("albumCoverBtn").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openAlbum(); } });
+    $("albClose").addEventListener("click", closeAlbum);
+    $("albPrev").addEventListener("click", (e) => { e.stopPropagation(); showAlbumPhoto(albIdx - 1); });
+    $("albNext").addEventListener("click", (e) => { e.stopPropagation(); showAlbumPhoto(albIdx + 1); });
+    albumLb.addEventListener("click", (e) => { if (e.target === albumLb) closeAlbum(); });
+    let tx = 0;
+    albumLb.addEventListener("touchstart", (e) => { tx = e.changedTouches[0].clientX; }, { passive: true });
+    albumLb.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - tx;
+      if (Math.abs(dx) > 45) showAlbumPhoto(albIdx + (dx < 0 ? 1 : -1));
+    }, { passive: true });
   }
 
-  // ===== ALBUM STEPPER =====
-  function renderAlbum(idx) {
-    const list = cfg.album || [];
-    if (!list.length) return;
-    currentAlbumIndex = (idx + list.length) % list.length;
-    const item = list[currentAlbumIndex];
-    const img = document.getElementById("albumImg");
-    const title = document.getElementById("albumTitle");
-    const sub = document.getElementById("albumSubtitle");
-    const ctr = document.getElementById("albumCounter");
-    if (img) {
-      img.style.opacity = "0";
-      setTimeout(() => {
-        img.src = item.src;
-        img.style.opacity = "1";
-      }, 180);
-    }
-    if (title) title.textContent = item.title || "";
-    if (sub) sub.textContent = item.subtitle || "";
-    if (ctr) ctr.textContent = `${String(currentAlbumIndex + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}`;
-  }
-
-  const albumPrev = document.getElementById("albumPrev");
-  const albumNext = document.getElementById("albumNext");
-  if (albumPrev) albumPrev.addEventListener("click", () => renderAlbum(currentAlbumIndex - 1));
-  if (albumNext) albumNext.addEventListener("click", () => renderAlbum(currentAlbumIndex + 1));
-
-  // ===== LIGHTBOX =====
-  const lb = document.getElementById("lightbox");
-  const lbImg = document.getElementById("lbImg");
-  const lbCap = document.getElementById("lbCaption");
-
-  function openLightbox(idx) {
-    const list = cfg.gallery || [];
-    if (!list.length || !lb) return;
-    currentGalleryIndex = (idx + list.length) % list.length;
-    lbImg.src = list[currentGalleryIndex].src;
-    lbCap.textContent = list[currentGalleryIndex].caption || "";
-    lb.classList.remove("hidden");
-  }
-
-  function closeLightbox() {
-    if (lb) lb.classList.add("hidden");
-  }
-
-  document.getElementById("lbClose")?.addEventListener("click", closeLightbox);
-  document.getElementById("lbPrev")?.addEventListener("click", () => openLightbox(currentGalleryIndex - 1));
-  document.getElementById("lbNext")?.addEventListener("click", () => openLightbox(currentGalleryIndex + 1));
-  lb?.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
-  window.addEventListener("keydown", (e) => {
-    if (lb?.classList.contains("hidden")) return;
-    if (e.key === "Escape") closeLightbox();
-    if (e.key === "ArrowLeft") openLightbox(currentGalleryIndex - 1);
-    if (e.key === "ArrowRight") openLightbox(currentGalleryIndex + 1);
+  // Gift (tanpa nomor WA/telepon klien)
+  $("giftList").innerHTML = (cfg.gifts || []).map((g) => `
+    <div class="gift-card cons-mini-anim">
+      <div class="gc-top">
+        <strong>${esc(g.bank)}</strong>
+        <button class="copy-btn" type="button" data-copy="${esc(g.accountNumber.replace(/\s+/g, ""))}" data-label="${esc(g.bank)}">Copy</button>
+      </div>
+      <div style="font-size:15px;font-weight:700;letter-spacing:0.06em;">${esc(g.accountNumber)}</div>
+      <div style="font-size:12px;color:#5c6d65;">a.n. ${esc(g.accountName)}</div>
+    </div>
+  `).join("");
+  $("shipCard").innerHTML = `
+    <div class="gc-top">
+      <strong>Kirim Hadiah</strong>
+      <button class="copy-btn" type="button" data-copy="${esc(cfg.shippingGift.address)}" data-label="Alamat">Copy</button>
+    </div>
+    <div style="font-size:12.5px;"><strong>${esc(cfg.shippingGift.recipient)}</strong></div>
+    <div style="font-size:12px;color:#5c6d65;margin-top:4px;">${esc(cfg.shippingGift.address)}</div>
+  `;
+  $("giftBtn").addEventListener("click", () => $("giftDrawer").classList.toggle("open"));
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".copy-btn");
+    if (b) copyText(b.dataset.copy, b.dataset.label);
   });
 
-  // ===== AUTO-DETECT AUDIO (NO await BEFORE audio.play()!) =====
+  $("heroSaveBtn").addEventListener("click", () => $("saveDateSection").scrollIntoView({ behavior: "smooth" }));
+
+  // Auto-detect MP3 & synchronous play
+  const audio = $("bgAudio");
+  const musicBtn = $("musicBtn");
+  let playing = false;
+
   function detectGitHubRepo() {
     if (cfg.audioRepo) return cfg.audioRepo;
     const host = window.location.hostname || "";
     const parts = window.location.pathname.split("/").filter(Boolean);
-    if (host.endsWith(".github.io") && parts.length >= 1) {
-      const owner = host.replace(/\.github\.io$/, "");
-      return `${owner}/${parts[0]}`;
-    }
+    if (host.endsWith(".github.io") && parts.length >= 1) return `${host.replace(/\.github\.io$/, "")}/${parts[0]}`;
     return "";
   }
 
-  async function resolveAudioUrl() {
-    if (cfg.audioUrl) return cfg.audioUrl;
-    const repo = detectGitHubRepo();
-    if (!repo) return "";
-    try {
-      const res = await fetch(`https://api.github.com/repos/${repo}/contents/assets`, { cache: "no-store" });
-      if (!res.ok) return "";
-      const files = await res.json();
-      if (!Array.isArray(files)) return "";
-      const mp3 = files.find((f) => f && /\.mp3$/i.test(f.name || ""));
-      return mp3 ? `assets/${encodeURIComponent(mp3.name)}` : "";
-    } catch (_) {
-      return "";
-    }
-  }
-
   async function preloadCachedMp3() {
-    audioSrcResolved = await resolveAudioUrl();
-    if (!audioSrcResolved || !audioEl) return;
-    audioEl.src = audioSrcResolved;
-    try {
-      const r = await fetch(audioSrcResolved, { cache: "force-cache" });
-      if (r.ok) {
-        const blob = await r.blob();
-        cachedBlobUrl = URL.createObjectURL(blob);
-        audioEl.src = cachedBlobUrl;
+    let url = cfg.audioUrl || "";
+    if (!url) {
+      const repo = detectGitHubRepo();
+      if (repo) {
+        try {
+          const r = await fetch(`https://api.github.com/repos/${repo}/contents/assets`, { cache: "no-store" });
+          const files = await r.json();
+          const mp3 = Array.isArray(files) ? files.find((f) => f && /\.mp3$/i.test(f.name || "")) : null;
+          if (mp3) url = `assets/${encodeURIComponent(mp3.name)}`;
+        } catch (_) {}
       }
+    }
+    if (!url) return;
+    audio.src = url;
+    try {
+      const rr = await fetch(url, { cache: "force-cache" });
+      if (rr.ok) audio.src = URL.createObjectURL(await rr.blob());
     } catch (_) {}
   }
 
   function attemptPlayNow() {
-    if (!audioEl || !audioEl.src) return;
-    const p = audioEl.play();
+    if (!audio || !audio.src) return;
+    const p = audio.play();
     if (p && typeof p.then === "function") {
       p.then(() => {
-        isPlaying = true;
-        audioToggle?.classList.remove("hidden");
-        audioToggle?.classList.add("playing");
-        if (audioIcon) audioIcon.textContent = "♫";
-      }).catch(() => {
-        isPlaying = false;
-        audioToggle?.classList.remove("hidden");
-        audioToggle?.classList.remove("playing");
-      });
+        playing = true;
+        musicBtn.classList.add("playing");
+        musicBtn.textContent = "\u266B";
+      }).catch(() => {});
     }
   }
 
-  audioToggle?.addEventListener("click", () => {
-    if (!audioEl || !audioEl.src) return;
-    if (isPlaying) {
-      audioEl.pause();
-      isPlaying = false;
-      audioToggle.classList.remove("playing");
-      if (audioIcon) audioIcon.textContent = "▶";
+  musicBtn.addEventListener("click", () => {
+    if (!audio.src) return;
+    if (playing) {
+      audio.pause();
+      playing = false;
+      musicBtn.classList.remove("playing");
+      musicBtn.textContent = "\u2715";
     } else {
       attemptPlayNow();
     }
   });
 
-  // ===== OPENING GATE (3-SECOND VIDEO-MOTION CURTAIN + MIST) =====
-  openBtn?.addEventListener("click", () => {
-    attemptPlayNow(); // Synchronous! Zero await before play()
-    coverGate?.classList.add("opening");
+  // Opening gate trigger (double rAF seperti zar-exclusive-01!)
+  $("openBtn").addEventListener("click", () => {
+    attemptPlayNow();
+    $("cover").classList.add("opened");
     document.body.classList.remove("locked");
-    setTimeout(() => {
-      coverGate?.classList.add("opened");
-      initScrollReveal();
-    }, 2800);
+    requestAnimationFrame(() => requestAnimationFrame(() => $("heroStage").classList.add("play")));
+    musicBtn.classList.add("visible");
+    window.scrollTo({ top: 0, behavior: "instant" });
   });
 
-  // ===== REPEAT-ON-SCROLL OBSERVER (ZERO unobserve!) =====
-  let observer;
-  function initScrollReveal() {
-    const els = document.querySelectorAll(".reveal-hyper");
-    if (!("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("in-view"));
-      return;
-    }
-    if (observer) observer.disconnect();
-    observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in-view");
-        } else {
-          entry.target.classList.remove("in-view");
+  // Parallax Scroll ringan (GPU translate3d)
+  const heroWraps = Array.from(document.querySelectorAll("#heroStage .parallax-wrap")).map((el) => ({
+    el, d: parseFloat(el.dataset.depth || "0.2")
+  }));
+  let heroH = window.innerHeight;
+  window.addEventListener("resize", () => { heroH = window.innerHeight; }, { passive: true });
+  let tick = false;
+  let lastY = -1;
+  window.addEventListener("scroll", () => {
+    if (tick) return;
+    tick = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      if (y !== lastY && y <= heroH * 1.1) {
+        lastY = y;
+        for (let i = 0; i < heroWraps.length; i++) {
+          heroWraps[i].el.style.transform = `translate3d(0, ${(y * heroWraps[i].d).toFixed(1)}px, 0)`;
         }
-      });
-    }, { threshold: 0.14 });
-    els.forEach((el) => observer.observe(el));
+      }
+      tick = false;
+    });
+  }, { passive: true });
+
+  // Strict Offscreen Animation Pause (60fps Android)
+  const bandIO = new IntersectionObserver(
+    (entries) => entries.forEach((en) => en.target.classList.toggle("is-visible", en.isIntersecting)),
+    { threshold: 0.01 }
+  );
+  document.querySelectorAll(".band").forEach((b) => bandIO.observe(b));
+
+  const heroIO = new IntersectionObserver(
+    (entries) => entries.forEach((en) => en.target.classList.toggle("offscreen", !en.isIntersecting)),
+    { threshold: 0.01 }
+  );
+  heroIO.observe($("heroStage"));
+
+  // Repeat-on-Scroll Reveal Observer
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => en.target.classList.toggle("in", en.isIntersecting));
+    },
+    { threshold: 0.08, rootMargin: "0px 0px -20px 0px" }
+  );
+  document.querySelectorAll(".anim").forEach((el) => io.observe(el));
+
+  // Countdown
+  const targetMs = new Date(cfg.couple.eventDateIso).getTime();
+  function cdTick() {
+    const diff = Math.max(0, targetMs - Date.now());
+    $("cdD").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+    $("cdH").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+    $("cdM").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+    $("cdS").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
   }
+  cdTick();
+  setInterval(cdTick, 1000);
 
-  // ===== LIVE GOOGLE APPS SCRIPT RSVP =====
-  const localKey = `zar_rsvp_${cfg.clientId || "DEMO"}`;
+  // RSVP & Ucapan Live Google Apps Script
+  const STORE = `zar_rsvp_${cfg.clientId || "DEMO-EXC-IC"}`;
+  let wishes = [];
 
-  function renderWishes(items) {
-    const wrap = document.getElementById("wishesList");
-    const cnt = document.getElementById("wishesCount");
-    if (!wrap) return;
-    const list = Array.isArray(items) ? items : [];
-    if (cnt) cnt.textContent = `${list.length} Ucapan`;
-    if (!list.length) {
-      wrap.innerHTML = `<p class="muted-copy" style="text-align:center">Belum ada ucapan. Jadilah yang pertama mendoakan kedua mempelai.</p>`;
+  function renderWishes() {
+    $("cHadir").textContent = wishes.filter((w) => w.kehadiran === "Hadir").length;
+    $("cTidak").textContent = wishes.filter((w) => w.kehadiran === "Tidak Hadir").length;
+    $("cRagu").textContent = wishes.filter((w) => w.kehadiran === "Masih Ragu").length;
+    if (!wishes.length) {
+      $("wList").innerHTML = `<p style="font-size:12px;color:#5c6d65;text-align:center;">Belum ada ucapan. Jadilah yang pertama mendoakan kedua mempelai.</p>`;
       return;
     }
-    wrap.innerHTML = list.map((w) => `
-      <article class="wish-item">
-        <div class="wish-top">
-          <span class="wish-name">${esc(w.nama || w.name || "Tamu")}</span>
-          <span class="wish-badge">${esc(w.kehadiran || w.status || "Hadir")}</span>
-        </div>
-        <p class="wish-msg">${esc(w.ucapan || w.message || "")}</p>
-      </article>
+    $("wList").innerHTML = wishes.map((w) => `
+      <div class="w-item">
+        <div class="w-top"><strong>${esc(w.nama)}</strong><span class="w-badge">${esc(w.kehadiran)}</span></div>
+        <p>${esc(w.ucapan)}</p>
+        <small>${esc(w.time || "Baru saja")}</small>
+      </div>
     `).join("");
   }
 
   async function fetchWishes() {
     const endpoint = (cfg.rsvpEndpoint || "").trim();
     if (!endpoint) {
-      try { renderWishes(JSON.parse(localStorage.getItem(localKey) || "[]")); } catch (_) { renderWishes([]); }
+      try { wishes = JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (_) { wishes = []; }
+      renderWishes();
       return;
     }
     try {
-      const url = `${endpoint}?tema=${encodeURIComponent(cfg.themeName || "")}&klien=${encodeURIComponent(cfg.clientId || "")}&t=${Date.now()}`;
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
+      const r = await fetch(`${endpoint}?tema=${encodeURIComponent(cfg.themeName)}&klien=${encodeURIComponent(cfg.clientId)}&t=${Date.now()}`, { cache: "no-store" });
+      const data = await r.json();
       const rows = Array.isArray(data) ? data : (data.rows || data.data || []);
-      localStorage.setItem(localKey, JSON.stringify(rows));
-      renderWishes(rows);
+      wishes = rows.map((row) => ({
+        nama: row.Nama || row.nama || "Tamu",
+        kehadiran: row.Kehadiran || row.kehadiran || "Hadir",
+        ucapan: row.Ucapan || row.ucapan || "",
+        time: row.Timestamp || row.time || "Baru saja"
+      })).filter((w) => w.ucapan);
+      try { localStorage.setItem(STORE, JSON.stringify(wishes)); } catch (_) {}
+      renderWishes();
     } catch (_) {
-      try { renderWishes(JSON.parse(localStorage.getItem(localKey) || "[]")); } catch (__) { renderWishes([]); }
+      try { wishes = JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (__) { wishes = []; }
+      renderWishes();
     }
   }
 
-  document.getElementById("rsvpForm")?.addEventListener("submit", async (e) => {
+  $("rsvpForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const nama = document.getElementById("rsvpName").value.trim();
-    const kehadiran = document.getElementById("rsvpStatus").value;
-    const ucapan = document.getElementById("rsvpMessage").value.trim();
-    const fb = document.getElementById("rsvpFeedback");
-    const btn = document.getElementById("rsvpSubmit");
-    if (!nama || !ucapan) return;
-
-    btn.disabled = true;
-    if (fb) fb.textContent = "Mengirim konfirmasi...";
-
-    const payload = {
-      tema: cfg.themeName || "Imperial Palace Conservatory",
-      klien: cfg.clientId || "DEMO-EXC-IC",
-      nama,
-      kehadiran,
-      ucapan
+    const entry = {
+      tema: cfg.themeName,
+      klien: cfg.clientId,
+      nama: $("rName").value.trim(),
+      ucapan: $("rMsg").value.trim(),
+      kehadiran: $("rAtt").value,
+      time: new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
     };
-
-    try {
-      const endpoint = (cfg.rsvpEndpoint || "").trim();
-      if (endpoint) {
-        await fetch(endpoint, {
+    if (!entry.nama || !entry.ucapan) return;
+    $("rSubmitBtn").disabled = true;
+    wishes.unshift(entry);
+    try { localStorage.setItem(STORE, JSON.stringify(wishes)); } catch (_) {}
+    renderWishes();
+    e.target.reset();
+    showToast("Ucapan terkirim");
+    if (cfg.rsvpEndpoint) {
+      try {
+        await fetch(cfg.rsvpEndpoint, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(entry)
         });
-      }
-      const existing = JSON.parse(localStorage.getItem(localKey) || "[]");
-      existing.unshift(payload);
-      localStorage.setItem(localKey, JSON.stringify(existing));
-      renderWishes(existing);
-      e.target.reset();
-      if (fb) fb.textContent = "Terima kasih, konfirmasi & doa Anda telah tersimpan.";
-      showToast("RSVP berhasil dikirim");
-      if (endpoint) setTimeout(fetchWishes, 1200);
-    } catch (_) {
-      const existing = JSON.parse(localStorage.getItem(localKey) || "[]");
-      existing.unshift(payload);
-      localStorage.setItem(localKey, JSON.stringify(existing));
-      renderWishes(existing);
-      if (fb) fb.textContent = "Tersimpan sementara di perangkat Anda.";
-    } finally {
-      btn.disabled = false;
+        setTimeout(fetchWishes, 1200);
+      } catch (_) {}
     }
+    $("rSubmitBtn").disabled = false;
   });
 
-  // ===== INIT =====
-  applyGuestName();
-  populateContent();
-  initCountdown();
-  initScrollReveal();
   preloadCachedMp3();
   fetchWishes();
 })();
