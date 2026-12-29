@@ -44,6 +44,7 @@
   document.title = `${cfg.couple.nickname} — ${cfg.themeName} | ${cfg.brand}`;
   $("coverMonogram").textContent = cfg.couple.monogram;
   $("heroMonogram").textContent = cfg.couple.monogram;
+  if ($("waxLabel")) $("waxLabel").textContent = cfg.couple.monogram;
   $("coverHeadline").textContent = cfg.couple.headline;
   $("coverTitle").textContent = cfg.couple.nickname;
   $("heroNames").textContent = cfg.couple.nickname;
@@ -325,14 +326,20 @@
     }
   });
 
-  // Opening gate trigger (double rAF seperti zar-exclusive-01!)
+  // Opening gate trigger: Wax Seal crack -> double curtain open (double rAF)
+  let gateStarted = false;
   $("openBtn").addEventListener("click", () => {
+    if (gateStarted) return;
+    gateStarted = true;
     attemptPlayNow();
-    $("cover").classList.add("opened");
-    document.body.classList.remove("locked");
-    requestAnimationFrame(() => requestAnimationFrame(() => $("heroStage").classList.add("play")));
-    musicBtn.classList.add("visible");
-    window.scrollTo({ top: 0, behavior: "instant" });
+    $("openBtn").classList.add("breaking");
+    setTimeout(() => {
+      $("cover").classList.add("opened");
+      document.body.classList.remove("locked");
+      requestAnimationFrame(() => requestAnimationFrame(() => $("heroStage").classList.add("play")));
+      musicBtn.classList.add("visible");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }, 560);
   });
 
   // Parallax Scroll ringan (GPU translate3d)
@@ -467,6 +474,32 @@
     }
     $("rSubmitBtn").disabled = false;
   });
+
+  
+  // ===== v4 EXCLUSIVE: SCROLL PROGRESS + SCROLL-LINKED TEXT REVEAL =====
+  const spBar = $("scrollProgressBar");
+  const slTargets = Array.from(document.querySelectorAll(".serif-title, .quote-txt, .arabic-txt, .closing-names"));
+  slTargets.forEach((el) => {
+    el.classList.add(el.classList.contains("serif-title") || el.classList.contains("closing-names") ? "scroll-link-title" : "scroll-link-text");
+    el.style.setProperty("--slp", "0.3");
+  });
+  let slTick = false;
+  function updateScrollLinked() {
+    const vh = window.innerHeight || 720;
+    const docH = Math.max(1, document.documentElement.scrollHeight - vh);
+    if (spBar) spBar.style.width = `${Math.min(100, Math.max(0, (window.scrollY / docH) * 100)).toFixed(2)}%`;
+    for (let i = 0; i < slTargets.length; i++) {
+      const r = slTargets[i].getBoundingClientRect();
+      // 0 when below fold (92% vh), 1 when comfortably in view (48% vh)
+      const p = Math.min(1, Math.max(0, (vh * 0.94 - r.top) / (vh * 0.46)));
+      slTargets[i].style.setProperty("--slp", p.toFixed(3));
+    }
+    slTick = false;
+  }
+  window.addEventListener("scroll", () => {
+    if (!slTick) { slTick = true; requestAnimationFrame(updateScrollLinked); }
+  }, { passive: true });
+  requestAnimationFrame(updateScrollLinked);
 
   preloadCachedMp3();
   fetchWishes();

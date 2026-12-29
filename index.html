@@ -9,10 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body class="locked">
   <div class="shell">
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgressBar"></span></div>
 
     <!-- ===== HALAMAN 1: COVER GERBANG GANDA & CROSSFADE FOTO ===== -->
     <section class="cover" id="cover" aria-label="Sampul Undangan">
@@ -54,7 +55,13 @@
           <h1 class="cover-title c-stagger c-d4" id="coverTitle">Aurelia &amp; Hakim</h1>
           <p class="dear c-stagger c-d5">Kepada Yth.</p>
           <p class="guest c-stagger c-d5" id="guestName">Nama Tamu</p>
-          <button class="btn-main btn-shimmer c-stagger c-d6" id="openBtn" type="button">Buka Undangan</button>
+          <button class="wax-seal-btn c-stagger c-d6" id="openBtn" type="button" aria-label="Pecahkan segel untuk membuka undangan">
+            <span class="wax-half wax-left" aria-hidden="true"></span>
+            <span class="wax-half wax-right" aria-hidden="true"></span>
+            <span class="wax-ring" aria-hidden="true"></span>
+            <span class="wax-label" id="waxLabel">A&amp;H</span>
+          </button>
+          <p class="wax-hint c-stagger c-d6">Ketuk segel emas untuk membuka</p>
         </div>
       </div>
     </section>
@@ -465,7 +472,7 @@
     <div class="toast" id="toast">Tersalin</div>
   </div>
 
-  <script src="config.js?v=3"></script>
-  <script src="script.js?v=3"></script>
+  <script src="config.js?v=4"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
